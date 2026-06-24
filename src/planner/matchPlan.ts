@@ -4,9 +4,16 @@ import { TokenColorValue } from "@typings/color";
 import { convertColorValue } from "@converters/colorConverter";
 import { normalizeName } from "@helpers/name";
 
-// Set of all token names present anywhere in the bundle (for alias validation).
-function bundleTokenNames(bundle: ParsedBundle): Set<string> {
-  return new Set(bundle.tokens.map((t) => normalizeName(t.name)));
+// Map of normalizedName -> collection for all tokens in the bundle (for alias validation).
+// If the same normalized name appears in multiple collections, first occurrence wins;
+// the importer falls back to a global scan if the recorded collection is missing at apply time.
+function bundleTokenCollectionMap(bundle: ParsedBundle): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const t of bundle.tokens) {
+    const norm = normalizeName(t.name);
+    if (!map.has(norm)) map.set(norm, t.collection);
+  }
+  return map;
 }
 
 function isColorValue(v: unknown): v is TokenColorValue {
@@ -21,7 +28,7 @@ function isColorValue(v: unknown): v is TokenColorValue {
 export function buildPlan(bundle: ParsedBundle, snapshot: ExistingSnapshot): Plan {
   const entries: PlanEntry[] = [];
   const warnings: string[] = [...bundle.warnings];
-  const allNames = bundleTokenNames(bundle);
+  const allTokenCollections = bundleTokenCollectionMap(bundle);
   const touchedCollections = new Set<string>();
 
   for (const token of bundle.tokens) {
@@ -59,12 +66,12 @@ export function buildPlan(bundle: ParsedBundle, snapshot: ExistingSnapshot): Pla
     // 3. Alias token.
     if (token.isAlias) {
       const target = token.aliasTarget ? normalizeName(token.aliasTarget) : "";
-      if (!target || !allNames.has(target)) {
+      if (!target || !allTokenCollections.has(target)) {
         entries.push({ ...base, action: "skip", reason: `unresolvable alias "{${token.aliasTarget}}"` });
         warnings.push(`Skipped "${token.name}" (${token.collection}/${token.mode}): alias target "{${token.aliasTarget}}" not found in bundle.`);
         continue;
       }
-      entries.push({ ...base, action, existingVariableId, aliasTargetName: target });
+      entries.push({ ...base, action, existingVariableId, aliasTargetName: target, aliasTargetCollection: allTokenCollections.get(target) });
       continue;
     }
 

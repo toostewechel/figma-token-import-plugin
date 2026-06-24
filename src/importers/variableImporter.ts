@@ -130,14 +130,16 @@ export async function applyPlan(plan: Plan): Promise<ApplyDonePayload> {
 
     try {
       if (entry.aliasTargetName) {
-        // Resolve the alias target across all touched collections.
+        // Resolve the alias target: prefer the recorded collection, then fall back to a global scan.
         const targetNorm = normalizeName(entry.aliasTargetName);
-        let target: Variable | undefined;
-        for (const map of varMaps.values()) {
-          const found = map.get(targetNorm);
-          if (found) {
-            target = found;
-            break;
+        let target: Variable | undefined = entry.aliasTargetCollection
+          ? varMaps.get(entry.aliasTargetCollection)?.get(targetNorm)
+          : undefined;
+        if (!target) {
+          // fallback: scan all collections (robustness if recorded collection missing)
+          for (const map of varMaps.values()) {
+            const found = map.get(targetNorm);
+            if (found) { target = found; break; }
           }
         }
         if (!target) {

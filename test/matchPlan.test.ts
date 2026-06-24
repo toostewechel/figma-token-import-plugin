@@ -110,6 +110,14 @@ describe("buildPlan", () => {
     expect(e.aliasTargetName).toBe("color-accent-500");
   });
 
+  it("records the alias target's collection on the plan entry", () => {
+    // color-bg-accent (collection "color") aliases color-accent-500 (collection "primitives-color")
+    const plan = buildPlan(bundle, snapshot);
+    const e = plan.entries.find((x) => x.tokenName === "color-bg-accent")!;
+    expect(e.aliasTargetName).toBe("color-accent-500");
+    expect(e.aliasTargetCollection).toBe("primitives-color");
+  });
+
   it("skips a color token whose value is malformed (not a color object)", () => {
     const b: ParsedBundle = {
       name: "T",

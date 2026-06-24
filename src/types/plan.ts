@@ -9,6 +9,7 @@ export interface PlanEntry {
   action: PlanAction;
   figmaValue?: FigmaRGBA; // present for non-alias color writes
   aliasTargetName?: string; // present for alias writes (resolved at apply time)
+  aliasTargetCollection?: string; // collection that defines the alias target (paired with aliasTargetName)
   existingVariableId?: string; // present when action === "update"
   reason?: string; // present when action === "skip"
 }
