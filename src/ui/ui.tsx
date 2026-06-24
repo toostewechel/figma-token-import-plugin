@@ -48,8 +48,13 @@ function App() {
     };
   }, []);
 
-  function submit(raw: string) {
+  function submitParsed(parsed: unknown) {
     setError(null);
+    setSubmitting(true);
+    post(MessageType.PlanRequest, { bundle: parsed });
+  }
+
+  function submit(raw: string) {
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -57,20 +62,37 @@ function App() {
       setError("That is not valid JSON. Paste or upload the bundle from the color studio.");
       return;
     }
-    setSubmitting(true);
-    post(MessageType.PlanRequest, { bundle: parsed });
+    submitParsed(parsed);
   }
 
-  function onFile(file: File) {
-    if (submitting) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = String(reader.result ?? "");
-      if (fileRef.current) fileRef.current.value = "";
+  // A single file flows through the textarea (shown for transparency). Multiple
+  // files are assembled into the { filename: content } map the parser accepts —
+  // e.g. the repo's manifest.json + *.tokens.json selected together.
+  async function onFiles(fileList: FileList | null) {
+    if (submitting || !fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    if (fileRef.current) fileRef.current.value = "";
+
+    if (files.length === 1) {
+      const content = await files[0].text();
       setText(content);
       submit(content);
-    };
-    reader.readAsText(file);
+      return;
+    }
+
+    const map: Record<string, unknown> = {};
+    let current = "";
+    try {
+      for (const f of files) {
+        current = f.name;
+        map[f.name] = JSON.parse(await f.text());
+      }
+    } catch {
+      setError(`"${current}" is not valid JSON. Select the token files, including manifest.json.`);
+      return;
+    }
+    setText("");
+    submitParsed(map);
   }
 
   function reset() {
@@ -102,23 +124,23 @@ function App() {
               e.preventDefault();
               setDragover(false);
               if (submitting) return;
-              const f = e.dataTransfer.files?.[0];
-              if (f) onFile(f);
+              onFiles(e.dataTransfer.files);
             }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 3v10m0 0 4-4m-4 4-4-4" />
               <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
             </svg>
-            <span className="dropzone-primary">Drop a bundle .json here</span>
-            <span>or click to choose a file</span>
+            <span className="dropzone-primary">Drop your token files here</span>
+            <span>a bundle .json, or manifest.json + *.tokens.json</span>
           </div>
           <input
             ref={fileRef}
             type="file"
             accept="application/json,.json"
+            multiple
             style={{ display: "none" }}
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }}
+            onChange={(e) => onFiles(e.target.files)}
           />
           <div className="or">or paste studio output</div>
           <textarea
