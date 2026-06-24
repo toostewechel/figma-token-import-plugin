@@ -23,7 +23,7 @@ function bundleTokenCollectionMap(bundle: ParsedBundle): Map<string, string> {
 function groupPrefixesByCollection(bundle: ParsedBundle): Map<string, Set<string>> {
   const map = new Map<string, Set<string>>();
   for (const t of bundle.tokens) {
-    const segs = t.name.split("-");
+    const segs = normalizeName(t.name).split("-");
     if (segs.length < 3) continue;
     const prefix = `${segs[0]}/${segs[1]}`;
     if (!map.has(t.collection)) map.set(t.collection, new Set());
@@ -57,7 +57,7 @@ export function buildPlan(bundle: ParsedBundle, snapshot: ExistingSnapshot): Pla
       collection: token.collection,
       mode: token.mode,
       tokenName: token.name,
-      figmaName: groupedFigmaName(token.name),
+      figmaName: groupedFigmaName(norm),
       action: "create",
     };
 
@@ -70,7 +70,7 @@ export function buildPlan(bundle: ParsedBundle, snapshot: ExistingSnapshot): Pla
     // 2. Bare-name collision: a 2-segment token whose group path is also a group
     //    used by >=3-segment tokens (e.g. "color-fg" alongside "color-fg-muted").
     //    Cannot create both a variable and a group at the same path -> skip + warn.
-    const segs = token.name.split("-");
+    const segs = norm.split("-");
     if (segs.length === 2) {
       const prefix = `${segs[0]}/${segs[1]}`;
       if (groupPrefixes.get(token.collection)?.has(prefix)) {
@@ -122,5 +122,6 @@ export function buildPlan(bundle: ParsedBundle, snapshot: ExistingSnapshot): Pla
     skip: entries.filter((e) => e.action === "skip").length,
   };
 
-  return { entries, summary, warnings };
+  const dedupedWarnings = [...new Set(warnings)];
+  return { entries, summary, warnings: dedupedWarnings };
 }

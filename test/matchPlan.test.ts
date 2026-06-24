@@ -193,4 +193,18 @@ describe("buildPlan", () => {
     expect(bare.action).not.toBe("skip"); // child is in a different collection -> no collision
     expect(bare.figmaName).toBe("color/fg");
   });
+
+  it("canonicalizes the grouped figmaName for non-canonical authored keys", () => {
+    const b = {
+      name: "T",
+      warnings: [],
+      tokens: [
+        { collection: "color", mode: "light", name: "Color-Fg-Muted", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.6, 0.01, 75] }, isAlias: false },
+      ],
+    };
+    const plan = buildPlan(b as unknown as ParsedBundle, { collections: {} } as ExistingSnapshot);
+    const e = plan.entries.find((x) => x.tokenName === "Color-Fg-Muted")!;
+    expect(e.figmaName).toBe("color/fg/muted");
+  });
 });
