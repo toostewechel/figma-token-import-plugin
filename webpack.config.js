@@ -14,6 +14,11 @@ module.exports = (env, argv) => ({
     module: {
         rules: [
             { test: /\.tsx?$/, use: 'ts-loader', exclude: /node_modules/ },
+            // Down-level dependency JS (e.g. culori's ES2018 object spread) to ES2015.
+            // The Figma plugin sandbox parses at ~ES2017; ts-loader skips node_modules
+            // and terser does not transpile syntax, so untranspiled deps crash the sandbox
+            // with "Syntax error: Unexpected token ...". This transpiles them to match.
+            { test: /\.js$/, include: /node_modules/, loader: 'esbuild-loader', options: { target: 'es2015' } },
             { test: /\.css$/, use: ['style-loader', 'css-loader'] },
             { test: /\.(png|jpg|gif|webp|svg|zip)$/, type: 'asset/inline' }
         ]
