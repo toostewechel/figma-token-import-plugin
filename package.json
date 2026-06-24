@@ -1,0 +1,43 @@
+{
+  "name": "design-token-importer",
+  "version": "1.0.0",
+  "description": "Framna design token importer — writes pipeline tokens back into Figma",
+  "main": "dist/plugin.js",
+  "scripts": {
+    "start": "npx webpack --mode=development --watch",
+    "build": "npx webpack --mode=production",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "author": "",
+  "license": "",
+  "devDependencies": {
+    "@emotion/css": "^11.1.3",
+    "@figma/eslint-plugin-figma-plugins": "*",
+    "@figma/plugin-typings": "*",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.58.0",
+    "@typescript-eslint/parser": "^8.58.0",
+    "css-loader": "^7.1.0",
+    "eslint": "^10.1.0",
+    "html-inline-script-webpack-plugin": "^3.2.0",
+    "html-webpack-plugin": "^5.6.0",
+    "prettier": "^3.8.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "style-loader": "^4.0.0",
+    "ts-loader": "^9.5.0",
+    "tsconfig-paths-webpack-plugin": "^4.2.0",
+    "typescript": "^6.0.0",
+    "vite-tsconfig-paths": "^5.1.0",
+    "vitest": "^2.1.9",
+    "webpack": "^5.105.0",
+    "webpack-cli": "^7.0.0"
+  },
+  "dependencies": {
+    "culori": "^4.0.2"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Framna Token Importer",
+  "api": "1.0.0",
+  "main": "dist/plugin.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "ui": "dist/ui.html",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}
