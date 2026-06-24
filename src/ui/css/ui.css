@@ -1,17 +1,293 @@
-:root { color-scheme: light dark; }
-body { font-family: Inter, sans-serif; font-size: 12px; margin: 0; }
-.wrap { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.dropzone { border: 1px dashed #888; border-radius: 6px; padding: 20px; text-align: center; cursor: pointer; }
-.dropzone.dragover { border-color: #0d99ff; background: rgba(13,153,255,0.06); }
-textarea { width: 100%; min-height: 120px; font-family: monospace; font-size: 11px; box-sizing: border-box; }
-button { padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
-button.primary { background: #0d99ff; color: #fff; }
-button.secondary { background: transparent; border: 1px solid #888; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.row { display: flex; gap: 8px; }
-.summary { background: rgba(127,127,127,0.1); border-radius: 6px; padding: 12px; }
-.summary b { font-size: 14px; }
-.warnings { color: #b35900; max-height: 160px; overflow: auto; }
-.warnings ul { margin: 4px 0; padding-left: 18px; }
-.error { color: #d92d20; font-weight: 600; }
-.muted { opacity: 0.7; }
+/*
+ * Styled with Figma's injected plugin theme variables (enabled via
+ * showUI({ themeColors: true })). Colors come from --figma-color-* so the UI
+ * matches the host file and adapts to Figma's light/dark themes automatically.
+ * Type and spacing follow Figma's plugin conventions (Inter, 11px, 8px grid).
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--figma-color-text);
+  background: var(--figma-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* ---- header ---- */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.subtitle {
+  color: var(--figma-color-text-secondary);
+}
+
+/* ---- drop zone ---- */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border: 1px dashed var(--figma-color-border);
+  border-radius: 6px;
+  background: var(--figma-color-bg-secondary);
+  color: var(--figma-color-text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.dropzone:hover {
+  border-color: var(--figma-color-border-strong);
+}
+.dropzone.dragover {
+  border-color: var(--figma-color-bg-brand);
+  background: var(--figma-color-bg-brand-tertiary, var(--figma-color-bg-secondary));
+  color: var(--figma-color-text);
+}
+.dropzone.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.dropzone svg {
+  color: var(--figma-color-icon-secondary, var(--figma-color-text-secondary));
+}
+.dropzone-primary {
+  color: var(--figma-color-text);
+  font-weight: 500;
+}
+
+/* ---- "or" divider ---- */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--figma-color-text-tertiary, var(--figma-color-text-secondary));
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--figma-color-border);
+}
+
+/* ---- textarea ---- */
+.textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 6px;
+  background: var(--figma-color-bg);
+  color: var(--figma-color-text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 16px;
+}
+.textarea::placeholder {
+  color: var(--figma-color-text-tertiary, var(--figma-color-text-secondary));
+}
+.textarea:focus {
+  outline: none;
+  border-color: var(--figma-color-border-selected, var(--figma-color-bg-brand));
+  box-shadow: 0 0 0 1px var(--figma-color-border-selected, var(--figma-color-bg-brand));
+}
+
+/* ---- buttons ---- */
+.btn {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background 0.12s ease;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--figma-color-bg-brand);
+  color: var(--figma-color-text-onbrand);
+}
+.btn-primary:not(:disabled):hover {
+  background: var(--figma-color-bg-brand-hover);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--figma-color-text);
+  border-color: var(--figma-color-border);
+}
+.btn-secondary:not(:disabled):hover {
+  background: var(--figma-color-bg-hover, var(--figma-color-bg-secondary));
+}
+.btn-full {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+.btn-row .btn {
+  flex: 1;
+}
+
+/* ---- summary / result card ---- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 6px;
+  background: var(--figma-color-bg-secondary);
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.card-count {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.card-sub {
+  color: var(--figma-color-text-secondary);
+}
+.done-check {
+  color: var(--figma-color-text-success, var(--figma-color-text));
+}
+
+/* ---- stat tiles ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--figma-color-bg);
+}
+.stat-num {
+  font-size: 16px;
+  font-weight: 600;
+}
+.stat-label {
+  color: var(--figma-color-text-secondary);
+}
+.stat.updated .stat-num {
+  color: var(--figma-color-text-brand, var(--figma-color-text));
+}
+.stat.created .stat-num {
+  color: var(--figma-color-text-success, var(--figma-color-text));
+}
+.stat.skipped .stat-num {
+  color: var(--figma-color-text-secondary);
+}
+
+/* ---- notices (warnings / failures) ---- */
+.notice {
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.notice-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.notice.warn {
+  background: var(--figma-color-bg-warning-tertiary, var(--figma-color-bg-secondary));
+  color: var(--figma-color-text-warning, var(--figma-color-text));
+}
+.notice.danger {
+  background: var(--figma-color-bg-danger-tertiary, var(--figma-color-bg-secondary));
+  color: var(--figma-color-text-danger);
+}
+.notice ul {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 140px;
+  overflow: auto;
+}
+.notice li {
+  margin: 2px 0;
+  word-break: break-word;
+}
+
+/* ---- inline error ---- */
+.error {
+  color: var(--figma-color-text-danger);
+}
+
+/* ---- applying state ---- */
+.applying {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 0;
+  color: var(--figma-color-text-secondary);
+}
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--figma-color-border);
+  border-top-color: var(--figma-color-bg-brand);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

@@ -86,15 +86,15 @@ function App() {
 
   return (
     <div className="wrap">
-      <div>
-        <b>Framna Token Importer</b>
-        <div className="muted">Bring updated colors from the theme pipeline back into Figma.</div>
+      <div className="header">
+        <div className="title">Token Importer</div>
+        <div className="subtitle">Bring updated colors from the theme pipeline back into Figma.</div>
       </div>
 
       {phase === "input" && (
         <>
           <div
-            className={`dropzone${dragover ? " dragover" : ""}`}
+            className={`dropzone${dragover ? " dragover" : ""}${submitting ? " disabled" : ""}`}
             onClick={() => { if (!submitting) fileRef.current?.click(); }}
             onDragOver={(e) => { e.preventDefault(); if (!submitting) setDragover(true); }}
             onDragLeave={() => setDragover(false)}
@@ -106,7 +106,12 @@ function App() {
               if (f) onFile(f);
             }}
           >
-            Drop a bundle .json here, or click to choose a file
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v10m0 0 4-4m-4 4-4-4" />
+              <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+            <span className="dropzone-primary">Drop a bundle .json here</span>
+            <span>or click to choose a file</span>
           </div>
           <input
             ref={fileRef}
@@ -115,50 +120,98 @@ function App() {
             style={{ display: "none" }}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }}
           />
-          <div className="muted">…or paste the studio's "Copy tokens for Figma" output:</div>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder='{ "manifest": ..., "files": ... }' />
-          <button className="primary" disabled={!text.trim() || submitting} onClick={() => submit(text)}>{submitting ? "Parsing…" : "Parse & preview"}</button>
+          <div className="or">or paste studio output</div>
+          <textarea
+            className="textarea"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder='{ "manifest": …, "files": … }'
+          />
+          <button className="btn btn-primary btn-full" disabled={!text.trim() || submitting} onClick={() => submit(text)}>
+            {submitting ? "Parsing…" : "Parse & preview"}
+          </button>
           {error && <div className="error">{error}</div>}
         </>
       )}
 
       {phase === "preview" && summary && (
         <>
-          <div className="summary">
-            <b>{summary.update + summary.create} variables will be written</b>
-            <div>{summary.collections} collection(s)</div>
-            <div>{summary.update} updated · {summary.create} created · {summary.skip} skipped</div>
+          <div className="card">
+            <div className="card-head">
+              <span className="card-count">{summary.update + summary.create}</span>
+              <span className="card-sub">
+                variable{summary.update + summary.create === 1 ? "" : "s"} will be written
+                {" · "}{summary.collections} collection{summary.collections === 1 ? "" : "s"}
+              </span>
+            </div>
+            <div className="stats">
+              <div className="stat updated">
+                <span className="stat-num">{summary.update}</span>
+                <span className="stat-label">Updated</span>
+              </div>
+              <div className="stat created">
+                <span className="stat-num">{summary.create}</span>
+                <span className="stat-label">Created</span>
+              </div>
+              <div className="stat skipped">
+                <span className="stat-num">{summary.skip}</span>
+                <span className="stat-label">Skipped</span>
+              </div>
+            </div>
           </div>
           {warnings.length > 0 && (
-            <div className="warnings">
-              {warnings.length} warning(s):
+            <div className="notice warn">
+              <div className="notice-head">{warnings.length} warning{warnings.length === 1 ? "" : "s"}</div>
               <ul>{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
             </div>
           )}
-          <div className="row">
-            <button className="secondary" onClick={reset}>Cancel</button>
-            <button className="primary" onClick={() => { setPhase("applying"); post(MessageType.ApplyRequest); }}>
+          <div className="btn-row">
+            <button className="btn btn-secondary" onClick={reset}>Cancel</button>
+            <button className="btn btn-primary" onClick={() => { setPhase("applying"); post(MessageType.ApplyRequest); }}>
               Apply to Figma
             </button>
           </div>
         </>
       )}
 
-      {phase === "applying" && <div>Applying…</div>}
+      {phase === "applying" && (
+        <div className="applying">
+          <div className="spinner" />
+          <span>Applying to Figma…</span>
+        </div>
+      )}
 
       {phase === "done" && report && (
         <>
-          <div className="summary">
-            <b>Done</b>
-            <div>{report.updated} updated · {report.created} created · {report.skipped} skipped</div>
+          <div className="card">
+            <div className="card-title">
+              <svg className="done-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              Import complete
+            </div>
+            <div className="stats">
+              <div className="stat updated">
+                <span className="stat-num">{report.updated}</span>
+                <span className="stat-label">Updated</span>
+              </div>
+              <div className="stat created">
+                <span className="stat-num">{report.created}</span>
+                <span className="stat-label">Created</span>
+              </div>
+              <div className="stat skipped">
+                <span className="stat-num">{report.skipped}</span>
+                <span className="stat-label">Skipped</span>
+              </div>
+            </div>
             {report.failed.length > 0 && (
-              <div className="warnings">
-                {report.failed.length} failed:
+              <div className="notice danger">
+                <div className="notice-head">{report.failed.length} failed</div>
                 <ul>{report.failed.map((f, i) => <li key={i}>{f.tokenName} ({f.mode}): {f.message}</li>)}</ul>
               </div>
             )}
           </div>
-          <button className="primary" onClick={reset}>Import another</button>
+          <button className="btn btn-primary btn-full" onClick={reset}>Import another</button>
         </>
       )}
     </div>
