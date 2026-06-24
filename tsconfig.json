@@ -18,6 +18,6 @@
       "@typings/*": ["./src/types/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "test/**/*"],
   "files": ["src/plugin.ts"]
 }

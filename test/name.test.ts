@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalizeName } from "../src/helpers/name";
+import { normalizeName } from "@helpers/name";
 
 describe("normalizeName", () => {
   it("replaces slashes with dashes and lowercases", () => {
