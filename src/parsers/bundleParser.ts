@@ -39,7 +39,8 @@ export function parseBundle(raw: unknown): ParsedBundle {
   const warnings: string[] = [];
   const tokens: ParsedToken[] = [];
 
-  for (const { collection, mode, files } of resolveManifest(bundle.manifest)) {
+  const rows = resolveManifest(bundle.manifest);
+  for (const { collection, mode, files } of rows) {
     for (const filename of files) {
       const file = bundle.files[filename];
       if (!file) {
@@ -65,7 +66,7 @@ export function parseBundle(raw: unknown): ParsedBundle {
   }
 
   // Warn about bundle files never referenced by the manifest.
-  const referenced = new Set(resolveManifest(bundle.manifest).flatMap((r) => r.files));
+  const referenced = new Set(rows.flatMap((r) => r.files));
   for (const filename of Object.keys(bundle.files)) {
     if (!referenced.has(filename)) {
       warnings.push(`File "${filename}" is in the bundle but not referenced by the manifest; ignored.`);

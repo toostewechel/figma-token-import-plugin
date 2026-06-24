@@ -72,6 +72,13 @@ describe("parseBundle", () => {
     expect(parsed.warnings.some((w) => w.includes("does-not-exist.json"))).toBe(true);
   });
 
+  it("warns when a bundle file is not referenced by the manifest", () => {
+    const extra = JSON.parse(JSON.stringify(studioBundle));
+    extra.files["orphan.tokens.json"] = {};
+    const parsed = parseBundle(extra);
+    expect(parsed.warnings.some((w) => w.includes("orphan.tokens.json"))).toBe(true);
+  });
+
   it("throws on input that is neither a bundle nor loose files", () => {
     expect(() => parseBundle({ foo: "bar" })).toThrow();
   });
