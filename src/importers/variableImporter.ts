@@ -102,14 +102,22 @@ export async function applyPlan(plan: Plan): Promise<ApplyDonePayload> {
     const norm = normalizeName(entry.tokenName);
     if (varMap.has(norm)) continue; // one variable serves all its modes
 
+    const targetName = entry.figmaName ?? entry.tokenName;
     try {
+      let variable: Variable | undefined;
       if (entry.action === "update" && entry.existingVariableId) {
-        const v = await figma.variables.getVariableByIdAsync(entry.existingVariableId);
-        if (v) varMap.set(norm, v);
-        else varMap.set(norm, figma.variables.createVariable(entry.tokenName, collection, "COLOR"));
-      } else {
-        varMap.set(norm, figma.variables.createVariable(entry.tokenName, collection, "COLOR"));
+        variable = (await figma.variables.getVariableByIdAsync(entry.existingVariableId)) ?? undefined;
       }
+      if (variable) {
+        // Migrate flat -> grouped in place. Figma preserves the variable id
+        // across a rename, so existing bindings stay intact. Grouped names
+        // contain "/", flat names don't, so a rename target never collides
+        // with another variable's current flat name. Idempotent.
+        if (variable.name !== targetName) variable.name = targetName;
+      } else {
+        variable = figma.variables.createVariable(targetName, collection, "COLOR");
+      }
+      varMap.set(norm, variable);
     } catch (e) {
       failed.push({ tokenName: entry.tokenName, mode: entry.mode, message: String(e) });
     }
