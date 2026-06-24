@@ -119,9 +119,11 @@ parseBundle → ParsedBundle
 - **Rename failure at apply** (unexpected, e.g. a transient Figma collision): caught per-entry and reported in the result's `failed[]`, never aborts the batch.
 - **Single-segment names** (length ≤ 1): returned unchanged by `groupedFigmaName` (no grouping).
 
-## Prerequisite (separate, `theme-generation-pipeline` repo)
+## Prerequisite (separate, `theme-generation-pipeline` repo) — DONE 2026-06-24
 
-To eliminate the only real collisions, rename the two bare semantic tokens at the source so they're never bare:
+**Status: completed.** `color-fg` → `color-fg-default` and `color-bg` → `color-bg-default` were renamed in the pipeline. Fresh bundles no longer contain bare colliding names, so they group cleanly as `color/fg/default` and `color/bg/default`. The importer's bare-collision skip+warn remains as defense against older/hand-made bundles.
+
+The original prerequisite, for reference — rename the two bare semantic tokens at the source so they're never bare:
 
 1. In `src/engine/semantics.ts`, rename `color-fg` → `color-fg-default` and `color-bg` → `color-bg-default`.
 2. Regenerate: `npm run build:theme` then `npm run build:tokens`.
