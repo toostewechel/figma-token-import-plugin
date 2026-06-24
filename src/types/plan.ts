@@ -6,6 +6,7 @@ export interface PlanEntry {
   collection: string;
   mode: string;
   tokenName: string; // raw token key
+  figmaName?: string; // grouped Figma variable name (slash-path); falls back to tokenName at apply time
   action: PlanAction;
   figmaValue?: FigmaRGBA; // present for non-alias color writes
   aliasTargetName?: string; // present for alias writes (resolved at apply time)

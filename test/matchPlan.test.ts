@@ -133,4 +133,47 @@ describe("buildPlan", () => {
     expect(e.action).toBe("skip");
     expect(e.reason).toMatch(/malformed/i);
   });
+
+  it("attaches the grouped figmaName to entries", () => {
+    const plan = buildPlan(bundle, snapshot);
+    expect(plan.entries.find((x) => x.tokenName === "color-accent-500")!.figmaName).toBe("color/accent/500");
+    expect(plan.entries.find((x) => x.tokenName === "color-bg-accent")!.figmaName).toBe("color/bg/accent");
+  });
+
+  it("skips a bare token that collides with a group, with a warning", () => {
+    const b = {
+      name: "T",
+      warnings: [],
+      tokens: [
+        { collection: "color", mode: "light", name: "color-fg", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.5, 0.01, 75] }, isAlias: false },
+        { collection: "color", mode: "light", name: "color-fg-muted", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.6, 0.01, 75] }, isAlias: false },
+      ],
+    };
+    const plan = buildPlan(b as unknown as ParsedBundle, { collections: {} } as ExistingSnapshot);
+    const bare = plan.entries.find((x) => x.tokenName === "color-fg")!;
+    expect(bare.action).toBe("skip");
+    expect(bare.reason).toMatch(/bare name collides/i);
+    expect(plan.warnings.some((w) => w.includes("color-fg-default"))).toBe(true);
+    // the child still imports, grouped
+    const child = plan.entries.find((x) => x.tokenName === "color-fg-muted")!;
+    expect(child.action).not.toBe("skip");
+    expect(child.figmaName).toBe("color/fg/muted");
+  });
+
+  it("does NOT skip a bare token when it has no children (named as a plain leaf)", () => {
+    const b = {
+      name: "T",
+      warnings: [],
+      tokens: [
+        { collection: "color", mode: "light", name: "color-fg", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.5, 0.01, 75] }, isAlias: false },
+      ],
+    };
+    const plan = buildPlan(b as unknown as ParsedBundle, { collections: {} } as ExistingSnapshot);
+    const bare = plan.entries.find((x) => x.tokenName === "color-fg")!;
+    expect(bare.action).not.toBe("skip");
+    expect(bare.figmaName).toBe("color/fg");
+  });
 });
