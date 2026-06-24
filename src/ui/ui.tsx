@@ -23,6 +23,7 @@ function App() {
   const [report, setReport] = useState<ApplyDonePayload | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragover, setDragover] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     window.onmessage = (event) => {
@@ -34,12 +35,15 @@ function App() {
         setWarnings(p.warnings);
         setPhase("preview");
         setError(null);
+        setSubmitting(false);
       } else if (msg.type === MessageType.ApplyDone) {
         setReport(msg.payload as ApplyDonePayload);
         setPhase("done");
+        setSubmitting(false);
       } else if (msg.type === MessageType.Error) {
         setError((msg.payload as ErrorPayload).message);
         setPhase("input");
+        setSubmitting(false);
       }
     };
   }, []);
@@ -53,13 +57,16 @@ function App() {
       setError("That is not valid JSON. Paste or upload the bundle from the color studio.");
       return;
     }
+    setSubmitting(true);
     post(MessageType.PlanRequest, { bundle: parsed });
   }
 
   function onFile(file: File) {
+    if (submitting) return;
     const reader = new FileReader();
     reader.onload = () => {
       const content = String(reader.result ?? "");
+      if (fileRef.current) fileRef.current.value = "";
       setText(content);
       submit(content);
     };
@@ -73,6 +80,8 @@ function App() {
     setWarnings([]);
     setReport(null);
     setError(null);
+    setSubmitting(false);
+    if (fileRef.current) fileRef.current.value = "";
   }
 
   return (
@@ -86,12 +95,13 @@ function App() {
         <>
           <div
             className={`dropzone${dragover ? " dragover" : ""}`}
-            onClick={() => fileRef.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); setDragover(true); }}
+            onClick={() => { if (!submitting) fileRef.current?.click(); }}
+            onDragOver={(e) => { e.preventDefault(); if (!submitting) setDragover(true); }}
             onDragLeave={() => setDragover(false)}
             onDrop={(e) => {
               e.preventDefault();
               setDragover(false);
+              if (submitting) return;
               const f = e.dataTransfer.files?.[0];
               if (f) onFile(f);
             }}
@@ -107,7 +117,7 @@ function App() {
           />
           <div className="muted">…or paste the studio's "Copy tokens for Figma" output:</div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder='{ "manifest": ..., "files": ... }' />
-          <button className="primary" disabled={!text.trim()} onClick={() => submit(text)}>Parse & preview</button>
+          <button className="primary" disabled={!text.trim() || submitting} onClick={() => submit(text)}>{submitting ? "Parsing…" : "Parse & preview"}</button>
           {error && <div className="error">{error}</div>}
         </>
       )}
