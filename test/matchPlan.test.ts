@@ -176,4 +176,21 @@ describe("buildPlan", () => {
     expect(bare.action).not.toBe("skip");
     expect(bare.figmaName).toBe("color/fg");
   });
+
+  it("does NOT skip a bare token when the colliding child is in a DIFFERENT collection", () => {
+    const b = {
+      name: "T",
+      warnings: [],
+      tokens: [
+        { collection: "color", mode: "light", name: "color-fg", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.5, 0.01, 75] }, isAlias: false },
+        { collection: "primitives-color", mode: "mode-1", name: "color-fg-muted", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.6, 0.01, 75] }, isAlias: false },
+      ],
+    };
+    const plan = buildPlan(b as unknown as ParsedBundle, { collections: {} } as ExistingSnapshot);
+    const bare = plan.entries.find((x) => x.tokenName === "color-fg")!;
+    expect(bare.action).not.toBe("skip"); // child is in a different collection -> no collision
+    expect(bare.figmaName).toBe("color/fg");
+  });
 });
