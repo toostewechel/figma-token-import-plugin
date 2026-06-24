@@ -1,23 +1,51 @@
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": ["dom", "es2020", "dom.iterable"],
+    "lib": [
+      "dom",
+      "es2020",
+      "dom.iterable"
+    ],
     "target": "es6",
     "module": "es2020",
     "moduleResolution": "bundler",
     "esModuleInterop": true,
-    "types": ["@figma/plugin-typings"],
+    "types": [
+      "@figma/plugin-typings"
+    ],
     "paths": {
-      "@src/*": ["./src/*"],
-      "@ui/*": ["./src/ui/*"],
-      "@helpers/*": ["./src/helpers/*"],
-      "@converters/*": ["./src/converters/*"],
-      "@parsers/*": ["./src/parsers/*"],
-      "@planner/*": ["./src/planner/*"],
-      "@importers/*": ["./src/importers/*"],
-      "@typings/*": ["./src/types/*"]
-    }
+      "@src/*": [
+        "./src/*"
+      ],
+      "@ui/*": [
+        "./src/ui/*"
+      ],
+      "@helpers/*": [
+        "./src/helpers/*"
+      ],
+      "@converters/*": [
+        "./src/converters/*"
+      ],
+      "@parsers/*": [
+        "./src/parsers/*"
+      ],
+      "@planner/*": [
+        "./src/planner/*"
+      ],
+      "@importers/*": [
+        "./src/importers/*"
+      ],
+      "@typings/*": [
+        "./src/types/*"
+      ]
+    },
+    "skipLibCheck": true
   },
-  "include": ["src/**/*", "test/**/*"],
-  "files": ["src/plugin.ts"]
+  "include": [
+    "src/**/*",
+    "test/**/*"
+  ],
+  "files": [
+    "src/plugin.ts"
+  ]
 }
