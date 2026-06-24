@@ -91,4 +91,38 @@ describe("buildPlan", () => {
     expect(plan.summary.update + plan.summary.create + plan.summary.skip).toBe(plan.entries.length);
     expect(plan.summary.collections).toBe(2); // primitives-color, color
   });
+
+  it("stores the normalized alias target name (not the raw authored form)", () => {
+    const b: ParsedBundle = {
+      name: "T",
+      warnings: [],
+      tokens: [
+        { collection: "primitives-color", mode: "mode-1", name: "color-accent-500", type: "color",
+          rawValue: { colorSpace: "oklch", components: [0.54, 0.19, 151] }, isAlias: false },
+        { collection: "color", mode: "light", name: "color-bg", type: "color",
+          rawValue: "{Color/Accent/500}", isAlias: true, aliasTarget: "Color/Accent/500" },
+      ],
+    };
+    const snapshot_local: ExistingSnapshot = { collections: {} };
+    const plan = buildPlan(b, snapshot_local);
+    const e = plan.entries.find((x) => x.tokenName === "color-bg")!;
+    expect(e.action).not.toBe("skip"); // resolves despite non-normalized authoring
+    expect(e.aliasTargetName).toBe("color-accent-500");
+  });
+
+  it("skips a color token whose value is malformed (not a color object)", () => {
+    const b: ParsedBundle = {
+      name: "T",
+      warnings: [],
+      tokens: [
+        { collection: "color", mode: "light", name: "color-broken", type: "color",
+          rawValue: "#ff0000", isAlias: false },
+      ],
+    };
+    const snapshot_local: ExistingSnapshot = { collections: {} };
+    const plan = buildPlan(b, snapshot_local);
+    const e = plan.entries.find((x) => x.tokenName === "color-broken")!;
+    expect(e.action).toBe("skip");
+    expect(e.reason).toMatch(/malformed/i);
+  });
 });

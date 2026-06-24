@@ -64,7 +64,7 @@ export function buildPlan(bundle: ParsedBundle, snapshot: ExistingSnapshot): Pla
         warnings.push(`Skipped "${token.name}" (${token.collection}/${token.mode}): alias target "{${token.aliasTarget}}" not found in bundle.`);
         continue;
       }
-      entries.push({ ...base, action, existingVariableId, aliasTargetName: token.aliasTarget });
+      entries.push({ ...base, action, existingVariableId, aliasTargetName: target });
       continue;
     }
 
